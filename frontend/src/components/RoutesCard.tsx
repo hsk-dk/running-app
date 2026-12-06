@@ -11,6 +11,7 @@ import { ALL, LAST_YEAR, defaultFilmPeriod, inPeriod, periodLabel, yearsOf } fro
 import AreaPosters from "./AreaPosters";
 import ContactSheet from "./ContactSheet";
 import FlightMap from "./FlightMap";
+import Segmented from "./Segmented";
 import ShareCard from "./ShareCard";
 import YearFilm from "./YearFilm";
 import YearPlayback from "./YearPlayback";
@@ -105,12 +106,8 @@ export default function RoutesCard({ others = [], today = new Date() }: { others
 
       {(shown.length > 0 || indoor) && (
         <>
-          <div role="group" aria-label="Visning" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {VIEWS.map((v) => (
-              <button key={v.key} type="button" className={`u-btn ${view === v.key ? "u-btn--primary" : "u-btn--secondary"}`} aria-pressed={view === v.key} onClick={() => open(v.key)}>
-                {v.label}
-              </button>
-            ))}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+            <Segmented legend="Visning" options={VIEWS} value={view} onChange={open} />
             {view === "contact" && (
               <button type="button" className="u-btn u-btn--secondary" onClick={() => setReplayKey((k) => k + 1)}>Tegn alle igen</button>
             )}

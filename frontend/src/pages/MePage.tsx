@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { toast } from "../lib/toast";
 import { SHARING_LEVELS, SharingLevel } from "../lib/sharing";
 import { tokenNotice } from "../lib/token";
 
@@ -22,11 +23,12 @@ export default function MePage({ me, onChanged }: { me: Me; onChanged: () => voi
   const [runnaUrl, setRunnaUrl] = useState("");
   const [garminKey, setGarminKey] = useState("");
 
-  async function run(fn: () => Promise<unknown>) {
+  async function run(fn: () => Promise<unknown>, done?: string) {
     setBusy(true);
     setError(null);
     try {
       await fn();
+      if (done) toast(done);
       onChanged();
     } catch (e: any) {
       setError(e.message || "Handlingen fejlede");
@@ -95,7 +97,7 @@ export default function MePage({ me, onChanged }: { me: Me; onChanged: () => voi
                 type="radio"
                 name="sharing"
                 checked={me.sharing_level === l.key}
-                onChange={() => run(() => api.updateMe({ sharing_level: l.key }))}
+                onChange={() => run(() => api.updateMe({ sharing_level: l.key }), `Delingen er gemt: ${l.label}.`)}
                 style={{ width: 22, height: 22, marginTop: 2, accentColor: "var(--color-action-strong)" }}
               />
               <span>
@@ -265,7 +267,7 @@ export default function MePage({ me, onChanged }: { me: Me; onChanged: () => voi
               </div>
             )}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              <button type="button" className="u-btn u-btn--secondary" disabled={busy} onClick={() => run(() => api.runnaSync())}>
+              <button type="button" className="u-btn u-btn--secondary" disabled={busy} onClick={() => run(() => api.runnaSync(), "Planen er hentet fra Runna.")}>
                 Hent planen nu
               </button>
               <button type="button" className="u-btn u-btn--secondary" disabled={busy} onClick={() => run(() => api.runnaDisconnect())}>

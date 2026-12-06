@@ -1,3 +1,4 @@
+import Segmented from "../components/Segmented";
 import { cleanRunName, shortWeek } from "../lib/runName";
 import { useMe } from "../lib/meContext";
 import { sessionLabel } from "../lib/sessionTypes";
@@ -151,19 +152,7 @@ export default function ActivitiesPage({
         >
           <div style={{ fontWeight: 600, color: "var(--color-text)" }}>Aktiviteter</div>
 
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {filters.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                onClick={() => setFilter(f.key)}
-                className="u-btn u-btn--secondary"
-                aria-pressed={filter === f.key}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <Segmented legend="Vis løb" options={filters} value={filter} onChange={setFilter} />
         </div>
 
         <div

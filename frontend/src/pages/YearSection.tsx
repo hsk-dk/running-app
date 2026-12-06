@@ -22,7 +22,7 @@ export default function YearSection(props: {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 20 }}>
       <nav aria-label="År">
-        <ul className="u-tabs">
+        <ul className="u-tabs u-indicator">
           {tabs.map((t) => (
             <li key={t.key}>
               <button type="button" className="u-tab" aria-current={tab === t.key ? "page" : undefined} onClick={() => setTab(t.key)}>
