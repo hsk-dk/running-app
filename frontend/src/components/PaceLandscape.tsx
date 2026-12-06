@@ -84,7 +84,7 @@ export default function PaceLandscape() {
                     onMouseEnter={() => setPicked(r.id)}
                     style={{ cursor: "pointer", outline: "none" }}
                   >
-                    <g className="ridge-grow" style={{ ["--delay" as any]: `${i * 70}ms`, transformOrigin: `0px ${r.base}px` }}>
+                    <g className="ridge-grow" style={{ ["--delay" as any]: `${Math.min(i, 10) * 10}ms`, transformOrigin: `0px ${r.base}px` }}>
                       <path d={r.fill} fill="var(--color-surface)" />
                       <path d={r.fill} fill="var(--data-1)" fillOpacity={0.14 + 0.5 * strength} />
                       <path d={r.line} fill="none" stroke="var(--data-1)" strokeWidth={on ? 3 : 1.8} strokeLinejoin="round" strokeLinecap="round" />
