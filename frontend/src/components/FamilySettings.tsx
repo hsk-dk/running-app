@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { toast } from "../lib/toast";
 import { COUNTS_LABEL, INTERVAL_WEEKS, Reward, intervalNote, perWeekText, suggestCost } from "../lib/rewards";
 
 type Person = { id: number; name: string; username: string; role: string; is_child: boolean };
@@ -47,7 +48,7 @@ export default function FamilySettings({ goal, reward, pace, onChanged }: { goal
     setMessage("");
     try {
       await action();
-      setMessage(done);
+      toast(done);
       onChanged();
     } catch (e: any) {
       setMessage(e?.message || "Det kunne ikke gemmes.");
@@ -58,7 +59,7 @@ export default function FamilySettings({ goal, reward, pace, onChanged }: { goal
     setMessage("");
     try {
       await api.setFamilyGoal(value);
-      setMessage(value === null ? "Målet er fjernet." : "Målet er gemt.");
+      toast(value === null ? "Målet er fjernet." : "Målet er gemt.");
       onChanged();
     } catch (e: any) {
       setMessage(e?.message || "Kunne ikke gemme målet.");
@@ -181,6 +182,7 @@ export default function FamilySettings({ goal, reward, pace, onChanged }: { goal
         </div>
       )}
 
+      {/* Problems stay here, next to the form; a successful save is confirmed with a toast (lib/toast.ts). */}
       <p className="u-card__meta" role="status" style={{ margin: 0 }}>{message}</p>
     </section>
   );

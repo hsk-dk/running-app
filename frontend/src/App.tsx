@@ -11,6 +11,7 @@ import SourceBanner, { SourceNotice } from "./components/SourceBanner";
 import AdminPage from "./pages/AdminPage";
 import AiSuggestionsPage from "./pages/AiSuggestionsPage";
 import MorePage from "./pages/MorePage";
+import { newRunsText, toast } from "./lib/toast";
 
 type PageKey = "overview" | "plan" | "year" | "family" | "more";
 
@@ -89,6 +90,7 @@ export default function App() {
       setPlannedRuns(p);
       setWeeklyConsistency(wc);
       setAdminStatus(admin);
+      return a as { id: number }[];
     } catch (e: any) {
       setError(e.message || "Ukendt fejl");
     }
@@ -120,7 +122,9 @@ export default function App() {
     try {
       if (action === "ingest") await api.runIngest();
       if (action === "plan") await api.evaluatePlanning();
-      await loadAll();
+      const before = activities;
+      const after = await loadAll();
+      if (action === "ingest" && after) toast(newRunsText(before, after));
     } catch (e: any) {
       setError(e.message || "Handling fejlede");
     } finally {
@@ -202,7 +206,7 @@ export default function App() {
         <div className="u-header__inner">
           <div className="u-header__brand">{APP_NAME}</div>
 
-          <nav className="u-header__nav u-header__nav--tabbar" aria-label="Hovednavigation">
+          <nav className="u-header__nav u-header__nav--tabbar u-indicator" aria-label="Hovednavigation">
             <NavItem
               active={page === "overview"}
               label="Nu"

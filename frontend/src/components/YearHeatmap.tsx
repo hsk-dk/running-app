@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DayCell, levelFn } from "../lib/year";
+import Segmented from "./Segmented";
+
+const METRICS = [
+  { key: "km", label: "Kilometer" },
+  { key: "min", label: "Minutter" },
+] as const;
 
 const CELL = 12;
 const GAP = 3;
@@ -36,10 +42,7 @@ export default function YearHeatmap({ days, label }: { days: DayCell[]; label: s
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
         <p className="u-card__meta" style={{ margin: 0 }}>Hver firkant er en dag. Mørkere er længere. På en lille skærm kan du stryge sidelæns.</p>
-        <div role="group" aria-label="Vælg mål" style={{ display: "flex", gap: 8 }}>
-          <button type="button" className="u-btn u-btn--secondary" aria-pressed={metric === "km"} onClick={() => setMetric("km")}>Kilometer</button>
-          <button type="button" className="u-btn u-btn--secondary" aria-pressed={metric === "min"} onClick={() => setMetric("min")}>Minutter</button>
-        </div>
+        <Segmented legend="Vælg mål" options={METRICS} value={metric} onChange={setMetric} />
       </div>
       <div ref={scroller} style={{ overflowX: "auto" }} tabIndex={0} aria-label="Kalender, kan rulles sidelæns">
         <svg viewBox={`0 0 ${width} ${TOP + 7 * (CELL + GAP) + 28}`} role="img" aria-label={label} style={{ display: "block", width: "100%", minWidth: 720, height: "auto" }}>

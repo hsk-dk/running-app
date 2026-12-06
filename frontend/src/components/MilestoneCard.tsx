@@ -10,8 +10,8 @@ const LIMIT = 500;
 const fmt = (v: number, d = 0) => v.toLocaleString("da-DK", { minimumFractionDigits: d, maximumFractionDigits: d });
 const month = (date: string) => parseDateKey(date).toLocaleDateString("da-DK", { month: "short", year: "numeric" });
 
-/** Counts up to the target, unless the person has asked for less motion. */
-function useCountUp(target: number, ms = 900): number {
+/** Counts up to the target, unless the person has asked for less motion. 250 ms is --duration-base (D16). */
+function useCountUp(target: number, ms = 250): number {
   const [value, setValue] = useState(target);
   useEffect(() => {
     if (typeof window === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {

@@ -1,3 +1,4 @@
+import Segmented from "../components/Segmented";
 import { dateKey } from "../lib/week";
 import { cleanRunName } from "../lib/runName";
 import { sessionTypeOptions, sessionLabel } from "../lib/sessionTypes";
@@ -519,19 +520,7 @@ return (
           >
             <div style={{ fontWeight: 600, color: "var(--color-text)" }}>Planlagte løb</div>
 
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-              {filters.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  onClick={() => setFilter(f)}
-                  className="u-btn u-btn--secondary"
-                  aria-pressed={filter === f}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
+            <Segmented legend="Vis planlagte løb" options={filters.map((f) => ({ key: f, label: f }))} value={filter} onChange={setFilter} />
           </div>
 
           <div style={{ overflowX: "auto" }}>
