@@ -4,7 +4,6 @@ Routers call these; these call repositories (SQL) and `app.domain` (pure rules).
 """
 from . import (
     admin_service,
-    ai_service,
     family_service,
     garmin_service,
     planning_service,
@@ -17,7 +16,6 @@ from . import (
 
 __all__ = [
     "admin_service",
-    "ai_service",
     "family_service",
     "garmin_service",
     "planning_service",

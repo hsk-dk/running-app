@@ -9,7 +9,6 @@ import MePage from "./pages/MePage";
 import YearSection from "./pages/YearSection";
 import SourceBanner, { SourceNotice } from "./components/SourceBanner";
 import AdminPage from "./pages/AdminPage";
-import AiSuggestionsPage from "./pages/AiSuggestionsPage";
 import MorePage from "./pages/MorePage";
 import { newRunsText, toast } from "./lib/toast";
 
@@ -188,7 +187,6 @@ export default function App() {
           <MorePage
             me={me ? <MePage me={me} onChanged={loadMe} /> : <p className="u-card__meta" role="status">Henter…</p>}
             admin={<AdminPage {...common} adminStatus={adminStatus} />}
-            ai={<AiSuggestionsPage onPlanningChanged={loadAll} />}
           />
         );
       default:

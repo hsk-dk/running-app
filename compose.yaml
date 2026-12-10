@@ -1,33 +1,4 @@
 services:
-  ollama:
-    image: ollama/ollama
-    container_name: running-ollama
-    restart: unless-stopped
-    volumes:
-      - ollama_data:/root/.ollama
-    ports:
-      - "11434:11434"
-    environment:
-      OLLAMA_HOST: "0.0.0.0:11434"
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      timeout: 10s
-      retries: 20
-      start_period: 60s
-
-  ollama-init:
-    image: ollama/ollama
-    container_name: running-ollama-init
-    restart: "no"
-    depends_on:
-      ollama:
-        condition: service_healthy
-    entrypoint: ["ollama", "pull"]
-    command: ["${OLLAMA_MODEL:-llama3}"]
-    environment:
-      OLLAMA_HOST: http://ollama:11434
-
   backend:
     build:
       context: ./backend
@@ -38,14 +9,10 @@ services:
     environment:
       APP_BASE_URL: ${APP_BASE_URL}
       DATABASE_PATH: /data/running.db
-      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
     volumes:
       - ./data/sqlite:/data
     ports:
       - "18000:8000"
-    depends_on:
-      ollama:
-        condition: service_healthy
 
   frontend:
     build:
@@ -58,6 +25,3 @@ services:
       - "18080:80"
     depends_on:
       - backend
-
-volumes:
-  ollama_data:
