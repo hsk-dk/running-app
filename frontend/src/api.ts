@@ -143,9 +143,6 @@ export const api = {
   runIngest: () => getJson("/admin/ingest", { method: "POST" }),
   runPlanEval: () => getJson("/admin/recalculate-plan", { method: "POST" }),
 
-  // AI suggestions
-  getAiSuggestions: () => getJson("/ai/suggestions"),
-
 updatePlannedRun: (id: number, payload: any) =>
   getJson(`/planning/${id}`, {
     method: "PUT",

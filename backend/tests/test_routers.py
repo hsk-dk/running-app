@@ -35,7 +35,6 @@ def test_route_table_is_unchanged(client):
         ("POST", "/api/planning/{planned_run_id}/match-activity"),
         ("PUT", "/api/planning/{planned_run_id}"),
         ("DELETE", "/api/planning/{planned_run_id}"),
-        ("GET", "/api/ai/suggestions"),
         ("GET", "/api/admin/status"),
         ("POST", "/api/admin/ingest"),
         ("POST", "/api/admin/recalculate-plan"),
