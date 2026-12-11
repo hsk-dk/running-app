@@ -35,3 +35,8 @@ data/
 .pytest_cache/
 *.db-wal
 *.db-shm
+
+# Deploy (cron scripts)
+.auto-update.lock
+.auto-update.failed
+ntfy.token
