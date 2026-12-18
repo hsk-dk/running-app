@@ -202,7 +202,12 @@ export default function App() {
 
       <header className="u-header">
         <div className="u-header__inner">
-          <div className="u-header__brand">{APP_NAME}</div>
+          {/* The Useful wordmark is the brand in every app's header (useful-design D31, D35). */}
+          <div className="u-wordmark">
+            <span className="u-wordmark__mark" aria-hidden="true" />
+            <span className="u-wordmark__name">Useful</span>
+            <span className="u-wordmark__app">{APP_NAME}</span>
+          </div>
 
           <nav className="u-header__nav u-header__nav--tabbar u-indicator" aria-label="Hovednavigation">
             <NavItem
