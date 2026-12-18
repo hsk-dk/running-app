@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { useConfirm } from "./ConfirmDialog";
 import { toast } from "../lib/toast";
 import { COUNTS_LABEL, INTERVAL_WEEKS, Reward, intervalNote, perWeekText, suggestCost } from "../lib/rewards";
 
@@ -8,6 +9,7 @@ type Goal = { target_km: number | null; km: number; month: string };
 
 /** For the parents: who is a child, and the family's monthly goal. */
 export default function FamilySettings({ goal, reward, pace, onChanged }: { goal: Goal; reward: Reward | null; pace: { people: number; per_week: number; estimated: boolean } | null; onChanged: () => void }) {
+  const [confirmDialog, confirm] = useConfirm();
   const [rewardName, setRewardName] = useState(reward?.name ?? "");
   const [rewardCost, setRewardCost] = useState(reward ? String(reward.cost) : "");
   const [bonusNote, setBonusNote] = useState("");
@@ -160,7 +162,7 @@ export default function FamilySettings({ goal, reward, pace, onChanged }: { goal
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <span className="u-card__meta">{reward.stars} af {reward.cost} stjerner.</span>
             {reward.reached && <button type="button" className="u-btn u-btn--primary" onClick={() => run(() => api.redeemReward(), "Belønningen er givet. Den næste starter i morgen, og det, der var til overs, er med.")}>Giv belønningen</button>}
-            <button type="button" className="u-btn u-btn--secondary" onClick={() => { if (window.confirm("Vil du fjerne belønningen? Stjernerne er stadig gemt.")) run(() => api.clearReward(), "Belønningen er fjernet."); }}>Fjern belønningen</button>
+            <button type="button" className="u-btn u-btn--secondary" onClick={async () => { if (await confirm({ title: "Fjern belønningen?", body: "Stjernerne er stadig gemt.", confirmLabel: "Fjern belønningen" })) run(() => api.clearReward(), "Belønningen er fjernet."); }}>Fjern belønningen</button>
           </div>
         )}
       </form>
@@ -184,6 +186,7 @@ export default function FamilySettings({ goal, reward, pace, onChanged }: { goal
 
       {/* Problems stay here, next to the form; a successful save is confirmed with a toast (lib/toast.ts). */}
       <p className="u-card__meta" role="status" style={{ margin: 0 }}>{message}</p>
+      {confirmDialog}
     </section>
   );
 }
