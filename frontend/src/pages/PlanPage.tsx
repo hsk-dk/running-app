@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api } from "../api";
 import StatusBadge from "../components/StatusBadge";
+import { useConfirm } from "../components/ConfirmDialog";
 import WeekPlanChart from "../components/WeekPlanChart";
 
 const PLAN_ROWS = 15;
@@ -201,6 +202,7 @@ export default function PlanPage({
   onRunAction: (action: "ingest" | "plan") => void;
   error: string | null;
 }) {
+  const [confirmDialog, confirm] = useConfirm();
   const [form, setForm] = useState({
     planned_date: "",
     session_type: "easy",
@@ -377,7 +379,7 @@ export default function PlanPage({
      }
 
   async function handleDelete(id: number) {
-    if (!window.confirm("Er du sikker på, at du vil slette træningen?")) return;
+    if (!(await confirm({ title: "Slet træningen?", body: "Træningen forsvinder fra planen. Det kan ikke fortrydes.", confirmLabel: "Slet træningen", danger: true }))) return;
     setRowLoadingId(id);
     setLocalError(null);
     try {
@@ -1105,6 +1107,7 @@ return (
           </div>
         </Modal>
       )}
+      {confirmDialog}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import { useConfirm } from "./ConfirmDialog";
 import { useWidth } from "../lib/useWidth";
 import { Challenge, WEEKDAY_NAMES, WEEKDAY_SHORT, dayMessage, planText, progressText, unitText } from "../lib/challenge";
 
@@ -195,6 +196,7 @@ const blank = (): Draft => ({ id: null, name: "Armbøjninger", unit: "stk", star
 function Form({ draft, setDraft, onDone, onCancel }: { draft: Draft; setDraft: (d: Draft) => void; onDone: () => void; onCancel: () => void }) {
   const [error, setError] = useState("");
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
+  const [confirmDialog, confirm] = useConfirm();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -220,7 +222,9 @@ function Form({ draft, setDraft, onDone, onCancel }: { draft: Draft; setDraft: (
     }
   }
 
+  // The confirm dialog has its own form, so it sits next to this one, not inside it.
   return (
+    <>
     <form onSubmit={submit} style={{ display: "grid", gap: 12, padding: 14, border: "1px solid var(--color-border)", borderRadius: 12, background: "var(--color-surface)" }}>
       <h3 className="u-h3" style={{ margin: 0 }}>{draft.id === null ? "Ny daglig udfordring" : "Ret planen"}</h3>
       <label className="u-card__meta" style={{ display: "grid", gap: 4 }}>
@@ -275,7 +279,7 @@ function Form({ draft, setDraft, onDone, onCancel }: { draft: Draft; setDraft: (
             type="button"
             className="u-btn u-btn--secondary"
             onClick={async () => {
-              if (window.confirm("Vil du lægge udfordringen væk? Dine tal bliver gemt, men den vises ikke mere.")) {
+              if (await confirm({ title: "Læg udfordringen væk?", body: "Dine tal bliver gemt, men den vises ikke mere.", confirmLabel: "Læg væk" })) {
                 await api.deleteChallenge(draft.id!);
                 onDone();
               }
@@ -286,6 +290,8 @@ function Form({ draft, setDraft, onDone, onCancel }: { draft: Draft; setDraft: (
         )}
       </div>
     </form>
+    {confirmDialog}
+    </>
   );
 }
 
