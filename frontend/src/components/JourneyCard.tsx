@@ -33,6 +33,7 @@ export default function JourneyCard({ activities, today = new Date() }: { activi
       {j.note && <p className="u-card__meta" style={{ margin: 0 }}>{j.note}</p>}
       {j.months.length > 1 && (
         <div ref={box}>
+          <p className="u-card__meta" style={{ margin: 0 }}>{isChild ? "Minutter i bevægelse, måned for måned" : "Længste løb i kilometer, måned for måned"}</p>
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ display: "block", width: "100%", height: "auto" }}>
             {[0, top / 2, top].map((v) => (
               <g key={v}>
@@ -40,7 +41,6 @@ export default function JourneyCard({ activities, today = new Date() }: { activi
                 <text x={PAD.l - 6} y={y(v) + 4} textAnchor="end" fontSize={11} fill="var(--color-text-muted)">{n0(v)}</text>
               </g>
             ))}
-            <text x={PAD.l} y={12} fontSize={11} fill="var(--color-text-muted)">{isChild ? "Minutter i bevægelse, måned for måned" : "Længste løb i kilometer, måned for måned"}</text>
             {j.months.map((m, i) => {
               const x = PAD.l + i * step + (step - bw) / 2;
               const h = Math.max(value(m) > 0 ? 3 : 0, H - PAD.b - y(value(m)));

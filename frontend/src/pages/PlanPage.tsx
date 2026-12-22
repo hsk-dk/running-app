@@ -1,3 +1,4 @@
+import ScrollArea from "../components/ScrollArea";
 import Segmented from "../components/Segmented";
 import { dateKey } from "../lib/week";
 import { cleanRunName } from "../lib/runName";
@@ -18,16 +19,6 @@ const cardStyle: React.CSSProperties = {
   padding: 16,
 };
 
-const inputStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "12px 16px",
-  border: "1px solid var(--color-border-control)",
-  borderRadius: 8,
-  background: "var(--color-surface)",
-  fontSize: 14,
-  boxSizing: "border-box",
-};
-
 
 
 
@@ -37,7 +28,7 @@ const inputStyle: React.CSSProperties = {
 const modalBackdropStyle: React.CSSProperties = {
   position: "fixed",
   inset: 0,
-  background: "rgba(15, 23, 42, 0.32)",
+  background: "var(--color-backdrop)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -52,9 +43,9 @@ const modalStyle: React.CSSProperties = {
   overflowY: "auto",
   overflowX: "hidden",
   background: "var(--color-surface)",
-  borderRadius: 14,
+  borderRadius: "var(--radius-large)",
   border: "1px solid var(--color-border)",
-  boxShadow: "0 20px 50px rgba(0,0,0,0.25)",
+  boxShadow: "var(--shadow-medium)",
   padding: 20,
   boxSizing: "border-box",
   };
@@ -76,6 +67,8 @@ function formatDate(value?: string) {
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString("da-DK");
 }
+
+const number = (value: unknown) => Number(value ?? 0).toLocaleString("da-DK", { maximumFractionDigits: 1 });
 
 function parseDateOnly(value?: string) {
   if (!value) return null;
@@ -126,6 +119,15 @@ type FilterKey =
   | "forkortet"
   | "sprunget over"
   | "flyttet";
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="u-field">
+      <span className="u-field__label">{label}</span>
+      {children}
+    </label>
+  );
+}
 
 function Modal({
   children,
@@ -525,7 +527,7 @@ return (
             <Segmented legend="Vis planlagte løb" options={filters.map((f) => ({ key: f, label: f }))} value={filter} onChange={setFilter} />
           </div>
 
-          <div style={{ overflowX: "auto" }}>
+          <ScrollArea label="Planlagte løb, kan rulles sidelæns">
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
                 <tr style={{ textAlign: "left", color: "var(--color-text-muted)" }}>
@@ -619,7 +621,7 @@ return (
                 )}
               </tbody>
             </table>
-          </div>
+          </ScrollArea>
           {matchingRuns.length > filteredRuns.length && (
             <div style={{ marginTop: 12, textAlign: "center" }}>
               <button type="button" className="u-btn u-btn--secondary" onClick={() => setShowAllRuns(true)}>
@@ -662,63 +664,63 @@ return (
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: "grid", gap: 12 }}>
-            <input
-              style={inputStyle}
-              type="date"
-              value={form.planned_date}
-              onChange={(e) => setForm({ ...form, planned_date: e.target.value })}
-              required
-            />
+            <Field label="Dato">
+              <input
+                className="u-field__control"
+                type="date"
+                value={form.planned_date}
+                onChange={(e) => setForm({ ...form, planned_date: e.target.value })}
+                required
+              />
+            </Field>
 
-            <select
-              style={inputStyle}
-              value={form.session_type}
-              onChange={(e) => setForm({ ...form, session_type: e.target.value })}
-            >
-              {sessionTypeOptions(form.session_type).map((t) => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </select>
+            <Field label="Type">
+              <select
+                className="u-field__control"
+                value={form.session_type}
+                onChange={(e) => setForm({ ...form, session_type: e.target.value })}
+              >
+                {sessionTypeOptions(form.session_type).map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
+            </Field>
 
-            <select
-              style={inputStyle}
-              value={form.target_type}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  target_type: e.target.value as "time" | "distance",
-                  target_value: e.target.value === "distance" ? 5 : 30,
-                })
-              }
-            >
-              <option value="time">Tid</option>
-              <option value="distance">Afstand</option>
-            </select>
+            <Field label="Mål i">
+              <select
+                className="u-field__control"
+                value={form.target_type}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    target_type: e.target.value as "time" | "distance",
+                    target_value: e.target.value === "distance" ? 5 : 30,
+                  })
+                }
+              >
+                <option value="time">Tid</option>
+                <option value="distance">Afstand</option>
+              </select>
+            </Field>
 
-            <input
-              style={inputStyle}
-              type="number"
-              step={form.target_type === "distance" ? "0.1" : "1"}
-              min={0}
-              value={form.target_value}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  target_value: Number(e.target.value),
-                })
-              }
-              required
-            />
+            <Field label={form.target_type === "distance" ? "Kilometer" : "Minutter"}>
+              <input
+                className="u-field__control"
+                type="number"
+                step={form.target_type === "distance" ? "0.1" : "1"}
+                min={0}
+                value={form.target_value}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    target_value: Number(e.target.value),
+                  })
+                }
+                required
+              />
+            </Field>
 
-            <label
-              style={{
-                         display: "flex",
-                gap: 8,
-                alignItems: "center",
-                color: "var(--color-text-muted)",
-                fontSize: 14,
-              }}
-            >
+            <label className="u-check">
               <input
                 type="checkbox"
                 checked={form.optional}
@@ -727,13 +729,14 @@ return (
               Valgfri træning
             </label>
 
-            <input
-              style={inputStyle}
-              type="text"
-              value={form.notes}
-              onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              placeholder="Noter"
-            />
+            <Field label="Noter">
+              <input
+                className="u-field__control"
+                type="text"
+                value={form.notes}
+                onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              />
+            </Field>
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button type="submit" className="u-btn u-btn--primary" disabled={creating}>
@@ -792,64 +795,64 @@ return (
                   gap: 12,
                 }}
               >
-                <input
-                  style={inputStyle}
-                  type="date"
-                  value={editing.planned_date}
-                  onChange={(e) =>
-                    setEditing({ ...editing, planned_date: e.target.value })
-                  }
-                  required
-                />
+                <Field label="Dato">
+                  <input
+                    className="u-field__control"
+                    type="date"
+                    value={editing.planned_date}
+                    onChange={(e) =>
+                      setEditing({ ...editing, planned_date: e.target.value })
+                    }
+                    required
+                  />
+                </Field>
 
-                <select
-                  style={inputStyle}
-                  value={editing.session_type}
-                  onChange={(e) =>
-                    setEditing({ ...editing, session_type: e.target.value })
-                  }
-                >
-                  {sessionTypeOptions(editing.session_type).map((t) => (
-                    <option key={t.value} value={t.value}>{t.label}</option>
-                  ))}
-                </select>
+                <Field label="Type">
+                  <select
+                    className="u-field__control"
+                    value={editing.session_type}
+                    onChange={(e) =>
+                      setEditing({ ...editing, session_type: e.target.value })
+                    }
+                  >
+                    {sessionTypeOptions(editing.session_type).map((t) => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                </Field>
 
-                <select
-                  style={inputStyle}
-                  value={editing.target_type}
-                         onChange={(e) =>
-                    setEditing({ ...editing, target_type: e.target.value })
-                  }
-                >
-                  <option value="time">Tid</option>
-                  <option value="distance">Afstand</option>
-                </select>
+                <Field label="Mål i">
+                  <select
+                    className="u-field__control"
+                    value={editing.target_type}
+                           onChange={(e) =>
+                      setEditing({ ...editing, target_type: e.target.value })
+                    }
+                  >
+                    <option value="time">Tid</option>
+                    <option value="distance">Afstand</option>
+                  </select>
+                </Field>
 
-                <input
-                  style={inputStyle}
-                  type="number"
-                  step={editing.target_type === "distance" ? "0.1" : "1"}
-                  min={0}
-                  value={editing.target_value}
-                  onChange={(e) =>
-                    setEditing({
-                      ...editing,
-                      target_value: Number(e.target.value),
-                    })
-                  }
-                  required
-                />
+                <Field label={editing.target_type === "distance" ? "Kilometer" : "Minutter"}>
+                  <input
+                    className="u-field__control"
+                    type="number"
+                    step={editing.target_type === "distance" ? "0.1" : "1"}
+                    min={0}
+                    value={editing.target_value}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        target_value: Number(e.target.value),
+                      })
+                    }
+                    required
+                  />
+                </Field>
               </div>
 
-              <label
-                style={{
-                  display: "flex",
-                  gap: 8,
-                  alignItems: "center",
-                  color: "var(--color-text-muted)",
-                  fontSize: 14,
-                }}
-              >
+              <label className="u-check">
                 <input
                   type="checkbox"
                               checked={editing.optional}
@@ -860,13 +863,14 @@ return (
                 Valgfri træning
               </label>
 
-              <input
-                style={inputStyle}
-                type="text"
-                value={editing.notes ?? ""}
-                onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
-                placeholder="Noter"
-              />
+              <Field label="Noter">
+                <input
+                  className="u-field__control"
+                  type="text"
+                  value={editing.notes ?? ""}
+                  onChange={(e) => setEditing({ ...editing, notes: e.target.value })}
+                />
+              </Field>
 
               <div
                 style={{
@@ -1022,7 +1026,7 @@ return (
                       <div>
                         <div style={{ fontWeight: 600, color: "var(--color-text)" }}>{a.name}</div>
                         <div style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
-                          {formatDate(a.date)} · {a.distance_km} km · {a.duration_min} min ·{" "}
+                          {formatDate(a.date)} · {number(a.distance_km)} km · {number(a.duration_min)} min ·{" "}
                           {a.dayDiff} dag(e) fra planen
                         </div>
                       </div>
@@ -1080,7 +1084,7 @@ return (
                         <div>
                           <div style={{ fontWeight: 600, color: "var(--color-text)" }}>{a.name}</div>
                           <div style={{ fontSize: 13, color: "var(--color-text-muted)" }}>
-                            {formatDate(a.date)} · {a.distance_km} km · {a.duration_min} min ·{" "}
+                            {formatDate(a.date)} · {number(a.distance_km)} km · {number(a.duration_min)} min ·{" "}
                             {a.dayDiff} dag(e) fra planen
                           </div>
                         </div>

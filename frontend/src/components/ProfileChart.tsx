@@ -1,3 +1,4 @@
+import ScrollArea from "./ScrollArea";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import { Lap, Profile, lapsToShow, paceFromSpeed, paceLabel, smooth, speeds, ticks } from "../lib/profile";
@@ -104,7 +105,7 @@ export default function ProfileChart({ activityId, load = (id: number) => api.ge
       </p>
 
       {laps.length > 0 && (
-        <div style={{ overflowX: "auto" }}>
+        <ScrollArea label="Runder, kan rulles sidelæns">
           <table className="u-table" style={{ width: "100%", borderCollapse: "collapse" }}>
             <caption className="u-card__meta" style={{ textAlign: "left", padding: "4px 0" }}>Runder</caption>
             <thead>
@@ -128,7 +129,7 @@ export default function ProfileChart({ activityId, load = (id: number) => api.ge
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       )}
     </section>
   );

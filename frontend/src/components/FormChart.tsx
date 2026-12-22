@@ -1,3 +1,4 @@
+import ScrollArea from "./ScrollArea";
 import { rollingAverage } from "../lib/year";
 import { niceMax, useScrollEnd } from "../lib/useScrollEnd";
 
@@ -21,7 +22,7 @@ export default function FormChart({ weeklyKm, firstWeekLabel }: { weeklyKm: numb
 
   return (
     <div>
-    <div ref={scroller} style={{ overflowX: "auto" }}>
+    <ScrollArea scroller={scroller} label="Kilometer pr. uge, kan rulles sidelæns">
       <svg viewBox={`0 0 ${W} 285`} role="img" aria-label={label} style={{ display: "block", width: "100%", minWidth: 600, height: "auto" }}>
         {ticks.map((v) => (
           <g key={v}>
@@ -46,7 +47,7 @@ export default function FormChart({ weeklyKm, firstWeekLabel }: { weeklyKm: numb
         <circle cx={L + (n - 1) * step + step / 2} cy={B - (avg[n - 1] / mx) * H} r={5} fill="var(--data-1)" />
         <text x={W - 10} y={282} textAnchor="end" fontSize={11} fill="var(--color-text-muted)">Linje: gennemsnit over fire uger · søjler: kilometer pr. uge</text>
       </svg>
-    </div>
+    </ScrollArea>
     <p className="u-card__meta swipe-hint" style={{ margin: "4px 0 0" }}>På en lille skærm kan du stryge sidelæns.</p>
     </div>
   );

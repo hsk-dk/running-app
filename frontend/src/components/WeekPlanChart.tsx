@@ -1,3 +1,4 @@
+import ScrollArea from "./ScrollArea";
 import { sessionLabel } from "../lib/sessionTypes";
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -110,7 +111,7 @@ export default function WeekPlanChart({
         </div>
       </div>
 
-      <div ref={scroller} style={{ overflowX: "auto" }}>
+      <ScrollArea scroller={scroller} label="Ugens plan, kan rulles sidelæns">
         <svg viewBox={`0 0 ${W} 285`} role="img" aria-label={label} style={{ display: "block", width: "100%", minWidth: 620, height: "auto" }}>
           <line x1={LEFT} y1={B} x2={W - LEFT} y2={B} stroke="var(--color-border-control)" />
           {days.map((d) => {
@@ -164,13 +165,14 @@ export default function WeekPlanChart({
           <rect x={W - 100} y={4} width={14} height={10} rx={2} fill="var(--data-1)" />
           <text x={W - 80} y={13} fontSize={11} fill="var(--color-text-muted)">Løbet</text>
         </svg>
-      </div>
+      </ScrollArea>
 
       <p className="u-card__meta swipe-hint" style={{ margin: 0 }}>På en lille skærm kan du stryge sidelæns.</p>
 
       <details>
         <summary style={{ cursor: "pointer", color: "var(--color-action-strong)", fontSize: 14 }}>Vis som tabel</summary>
-        <div style={{ overflowX: "auto", marginTop: 8 }}>
+        <div style={{ marginTop: 8 }}>
+        <ScrollArea label="Ugens plan som tabel, kan rulles sidelæns">
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead>
               <tr style={{ textAlign: "left", color: "var(--color-text-muted)" }}>
@@ -196,6 +198,7 @@ export default function WeekPlanChart({
               })}
             </tbody>
           </table>
+        </ScrollArea>
         </div>
       </details>
     </section>

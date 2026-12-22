@@ -18,10 +18,10 @@ export default function BadgeShelf({ title = "Mine mærker" }: { title?: string 
   const tile = (b: { key: string; icon: string; title: string }, earned: boolean, note: string, isNew = false) => (
     <li
       key={b.key}
-      style={{ display: "grid", justifyItems: "center", gap: 4, textAlign: "center", padding: 10, borderRadius: 12, border: "1px solid var(--color-border)", background: earned ? "var(--color-surface)" : "transparent", opacity: earned ? 1 : 0.55 }}
+      style={{ display: "grid", justifyItems: "center", gap: 4, textAlign: "center", padding: 10, borderRadius: 12, border: "1px solid var(--color-border)", background: earned ? "var(--color-surface)" : "transparent" }}
     >
-      <span aria-hidden style={{ fontSize: 34, filter: earned ? "none" : "grayscale(1)" }}>{b.icon}</span>
-      <span style={{ fontWeight: 700, fontSize: 14 }}>{b.title}</span>
+      <span aria-hidden style={{ fontSize: 34, filter: earned ? "none" : "grayscale(1)", opacity: earned ? 1 : 0.55 }}>{b.icon}</span>
+      <span style={{ fontWeight: 700, fontSize: 14, color: earned ? "var(--color-text)" : "var(--color-text-muted)" }}>{b.title}</span>
       <span className="u-card__meta" style={{ fontSize: 12 }}>{note}</span>
       {isNew && <span className="u-chip u-chip--good">Nyt</span>}
     </li>

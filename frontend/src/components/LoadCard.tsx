@@ -13,7 +13,7 @@ const LEVEL_CHIP: Record<LoadLevel, { text: string; cls: string } | null> = {
 };
 
 const H = 180;
-const PAD = { l: 34, r: 8, t: 22, b: 28 };
+const PAD = { l: 34, r: 8, t: 10, b: 28 };
 const fmt = (v: number) => Math.round(v).toLocaleString("da-DK");
 const weekNo = (start: string) => {
   const d = parseDateKey(start);
@@ -49,6 +49,10 @@ export default function LoadCard({ activities, others = [], today = new Date() }
       </div>
       <p style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>{load.headline}</p>
 
+      {/* Text outside the drawing: it wraps on a phone, where a line in the SVG is cut off. */}
+      <p className="u-card__meta" style={{ margin: 0 }}>
+        Kilometer pr. uge (uge nr.). Stiplet søjle: ugen er ikke slut.{load.baseline !== null && " Stiplet linje: dit gennemsnit, med det normale område omkring."}
+      </p>
       <div ref={box}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} style={{ display: "block", width: "100%", height: "auto" }}>
           {[0, top / 2, top].map((v) => (
@@ -61,7 +65,6 @@ export default function LoadCard({ activities, others = [], today = new Date() }
             <g>
               <rect x={PAD.l} y={y(load.baseline * 1.1)} width={inner} height={Math.max(2, y(load.baseline * 0.8) - y(load.baseline * 1.1))} fill="var(--data-1)" opacity={0.1} />
               <line x1={PAD.l} x2={W - PAD.r} y1={y(load.baseline)} y2={y(load.baseline)} stroke="var(--data-1)" strokeWidth={1} strokeDasharray="4 4" />
-              <text x={W - PAD.r} y={y(load.baseline * 1.1) - 4} textAnchor="end" fontSize={11} fill="var(--color-text-muted)">dit gennemsnit ±</text>
             </g>
           )}
           {load.weeks.map((w, i) => {
@@ -81,7 +84,6 @@ export default function LoadCard({ activities, others = [], today = new Date() }
               </g>
             );
           })}
-          <text x={PAD.l} y={12} fontSize={11} fill="var(--color-text-muted)">Kilometer pr. uge (uge nr.). Stiplet søjle: ugen er ikke slut.</text>
         </svg>
       </div>
 
