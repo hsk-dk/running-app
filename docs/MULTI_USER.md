@@ -5,9 +5,12 @@ Andre i familien ser kun det, man selv har valgt at dele.
 
 ## Opsætning
 
-1. **Login via Authentik (forward-auth).** Sæt `AUTH_MODE=proxy` og `TRUSTED_PROXIES` til proxyens adresse/netværk.
-   Appen stoler *kun* på `X-authentik-*`-headerne fra de adresser. Backend-porten (18000) må ikke kunne nås andre
-   steder end via proxyen, ellers kan headerne forfalskes.
+1. **Login via Authentik (forward-auth).** Sæt `AUTH_MODE=proxy` og `TRUSTED_PROXIES` til proxyens egen adresse.
+   Appen stoler *kun* på `X-authentik-*`-headerne fra den adresse. Skriv aldrig et helt netværk: så kan enhver maskine i
+   det udgive sig for hvem som helst. Backend-porten (18000) må ikke kunne nås andre steder end via proxyen.
+   **Ekstra lås (anbefalet):** en hemmelig værdi, som proxyen sender med. Lav den med `openssl rand -hex 32`, sæt den først
+   i nginx i `location /api/` med `proxy_set_header X-Running-Proxy-Secret "<værdien>";`, og sæt derefter samme værdi i
+   `AUTH_PROXY_SECRET` i `.env` og genstart backend. Omvendt rækkefølge låser alle ude, til nginx er på plads.
 2. **Roller via grupper.** `AUTH_ADMIN_GROUPS` (fx `homelab-admins`) giver admin, `AUTH_FAMILY_GROUPS` (fx
    `homelab-family`) giver adgang som familiemedlem. Alle andre afvises (403).
 3. **Tekniske konti.** `AUTH_HIDDEN_USERNAMES` (standard `akadmin`, Authentiks egen administrator) kan logge ind, men er ikke

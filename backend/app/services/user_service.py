@@ -1,6 +1,7 @@
 """Who is calling, and what may they see. The HTTP layer only passes headers and the peer address in."""
 from __future__ import annotations
 
+import hmac
 import ipaddress
 import logging
 from dataclasses import dataclass
@@ -75,6 +76,27 @@ def is_trusted_peer(peer_ip: str | None) -> bool:
     return False
 
 
+def has_proxy_secret(headers: Mapping[str, str]) -> bool:
+    """True when no secret is configured, or the proxy sent the right one."""
+    expected = settings.AUTH_PROXY_SECRET
+    if not expected:
+        return True
+    return hmac.compare_digest((headers.get("x-running-proxy-secret") or "").encode(), expected.encode())
+
+
+def warn_about_proxy_trust() -> None:
+    """At start: say so in the log when a whole network may claim to be anybody, and no secret is set."""
+    if settings.AUTH_MODE != "proxy" or settings.AUTH_PROXY_SECRET:
+        return
+    for entry in settings.TRUSTED_PROXIES:
+        try:
+            wide = ipaddress.ip_network(entry, strict=False).num_addresses > 1
+        except ValueError:
+            continue
+        if wide:
+            logger.warning("TRUSTED_PROXIES has a network (%s): every machine in it can sign in as anybody. Set AUTH_PROXY_SECRET or list only the proxy's own address", entry)
+
+
 def _claims_legacy_data(conn, username: str, role: str) -> bool:
     """The first person to sign in takes over the data that existed before users were added."""
     legacy = user_repo.get(conn, DEFAULT_USER_ID)
@@ -97,7 +119,7 @@ def resolve(peer_ip: str | None, headers: Mapping[str, str]) -> CurrentUser:
                 raise UnauthorizedError("No local user")
             return _to_user(row)
 
-        if not is_trusted_peer(peer_ip):
+        if not is_trusted_peer(peer_ip) or not has_proxy_secret(headers):
             raise ForbiddenError("Requests must come through the identity proxy")
 
         username = fix_header_text((headers.get("x-authentik-username") or "").strip())

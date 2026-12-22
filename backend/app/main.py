@@ -2,16 +2,18 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api import api_router
 from app.api.errors import register_exception_handlers
 from app.config import settings
-from app.db import init_db
+from app.db import database_ok, init_db
 from app.services import auto_sync, planning_service, user_service
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    user_service.warn_about_proxy_trust()
     init_db()
     for user in user_service.list_users():
         planning_service.rebuild_activity_links(user.id)
@@ -36,7 +38,9 @@ app.add_middleware(
 
 @app.get("/api/health")
 def health():
-    return {"ok": True}
+    """For Docker, deploy/auto-update.sh and Uptime Kuma: ok only when the database can be read."""
+    ok = database_ok()
+    return JSONResponse({"ok": ok}, status_code=200 if ok else 503)
 
 
 register_exception_handlers(app)

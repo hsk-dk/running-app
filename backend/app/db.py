@@ -157,6 +157,19 @@ def get_conn() -> sqlite3.Connection:
     return conn
 
 
+def database_ok() -> bool:
+    """Can the app read its data? Used by /api/health, so it never raises and never waits for a lock."""
+    try:
+        conn = get_conn()
+        try:
+            conn.execute("SELECT id FROM users LIMIT 1").fetchone()
+            return True
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return False
+
+
 # ---- migrations ------------------------------------------------------------
 #
 # The schema version is stored in SQLite's ``PRAGMA user_version``. SCHEMA_SQL

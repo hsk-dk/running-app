@@ -7,6 +7,7 @@
 #
 # Optional: BACKUP_PING_URL is a push monitor in Uptime Kuma. It gets "up" after a good backup and "down" if it fails.
 set -euo pipefail
+umask 077 # the database holds the keys for Garmin and Smashrun: only the owner may read a backup
 
 cd "$(dirname "$0")/.."
 BACKUP_DIR="${BACKUP_DIR:?Set BACKUP_DIR}"
@@ -18,12 +19,15 @@ ping_kuma() {
 }
 
 mkdir -p "$BACKUP_DIR"
+chmod 600 "$BACKUP_DIR"/running-*.db.gz 2>/dev/null || true # copies from before the umask above
 out="$BACKUP_DIR/running-$(date +%F-%H%M).db.gz"
 tmp="data/sqlite/.backup.tmp"
 # Never leave a half-written file behind, however the script ends. A failure is reported to Kuma.
+# shellcheck disable=SC2154 # rc is set inside the trap
 trap 'rc=$?; rm -f "$out.tmp" "$tmp"; if [ "$rc" -ne 0 ]; then ping_kuma down "Backup failed (exit $rc)"; fi' EXIT
 
-docker compose exec -T backend python - <<'PY'
+# As the app user, so SQLite never leaves files behind that the app cannot write.
+docker compose exec -T --user 1000:1000 backend python - <<'PY'
 import os, sqlite3, sys
 src = sqlite3.connect(os.environ.get("DATABASE_PATH", "/data/running.db"))
 dst = sqlite3.connect("/data/.backup.tmp")

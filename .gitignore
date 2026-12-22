@@ -40,3 +40,4 @@ data/
 .auto-update.lock
 .auto-update.failed
 ntfy.token
+.auto-update.misses

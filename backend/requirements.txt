@@ -1,6 +1,9 @@
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-requests==2.32.3
-python-dotenv==1.0.1
-tzdata==2024.2
+fastapi==0.168.4
+# FastAPI allows a range of Starlette versions. Pinned here, so a build today and one next month are the same.
+starlette==1.11.2
+pydantic==2.14.4
+uvicorn[standard]==0.58.0
+requests==2.34.2
+python-dotenv==1.2.4
+tzdata==2026.6
 fitdecode==0.11.0
