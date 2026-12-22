@@ -48,7 +48,7 @@ jobs:
           curl -fsSI localhost:18080/ | grep -qi '^content-security-policy:'
           test "$(docker compose exec -T backend stat -c %u /proc/1)" = 1000
           sudo BACKUP_DIR=/tmp/backups ./deploy/backup.sh
-          test "$(sudo stat -c %a /tmp/backups/running-*.db.gz)" = 600
+          test "$(sudo sh -c 'stat -c %a /tmp/backups/running-*.db.gz')" = 600 # the folder is root's, so root must expand the name
       - name: Logs
         if: failure()
         run: docker compose logs
