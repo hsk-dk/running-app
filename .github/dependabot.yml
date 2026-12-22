@@ -1,0 +1,48 @@
+# Monthly update proposals. Dependabot only opens pull requests: nothing is merged without Henrik's ok, and CI must be green.
+# A release waits 7 days before it is proposed, so a withdrawn or hijacked version has time to be found.
+# Base images are not listed: the tags (for example python:3.13-slim) get their fixes on every build, and a new major version is a choice.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Copenhagen
+    cooldown:
+      default-days: 7
+    # Small updates arrive together. Major versions are planned work, because the framework, Vite and their plugins move together.
+    groups:
+      npm:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Pinned to a tag and upgraded by hand (CLAUDE.md). useful-design-version.yml opens an issue when it is behind.
+      - dependency-name: useful-design
+
+  - package-ecosystem: pip
+    directory: /backend
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Copenhagen
+    cooldown:
+      default-days: 7
+    # Small updates arrive together, a major version on its own.
+    open-pull-requests-limit: 3
+    groups:
+      pip:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Copenhagen
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
