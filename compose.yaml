@@ -1,26 +1,61 @@
+# The images are built, tested and scanned in CI and fetched from GHCR. deploy/auto-update.sh writes RUNNING_VERSION (the short
+# commit id) in .env. Without it, or with RUNNING_VERSION=local, `docker compose up -d --build` builds from this checkout.
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
 services:
   backend:
+    <<: *hardening
+    image: ghcr.io/hsk-dk/running-backend:${RUNNING_VERSION:-local}
     build:
       context: ./backend
     container_name: running-backend
-    restart: unless-stopped
     env_file:
       - .env
     environment:
       APP_BASE_URL: ${APP_BASE_URL}
       DATABASE_PATH: /data/running.db
+    # Only for the entrypoint: it gives /data to the app user and then drops to that user.
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - SETGID
+      - SETUID
+    tmpfs:
+      - /tmp
     volumes:
       - ./data/sqlite:/data
     ports:
       - "18000:8000"
 
   frontend:
+    <<: *hardening
+    image: ghcr.io/hsk-dk/running-frontend:${RUNNING_VERSION:-local}
     build:
       context: ./frontend
       args:
         VITE_API_BASE: /api
     container_name: running-frontend
-    restart: unless-stopped
+    # nginx starts as root to open port 80 and runs its workers as the nginx user.
+    cap_add:
+      - CHOWN
+      - NET_BIND_SERVICE
+      - SETGID
+      - SETUID
+    tmpfs:
+      - /var/cache/nginx
+      - /run
+      - /tmp
     ports:
       - "18080:80"
     depends_on:

@@ -41,6 +41,31 @@ def test_proxy_mode_with_no_trusted_proxies_refuses_everyone(proxy, monkeypatch)
     assert proxy.get("/api/me", headers=ADMIN).status_code == 403
 
 
+def test_the_proxy_secret_is_a_second_lock(proxy, monkeypatch):
+    _patch_settings(monkeypatch, AUTH_PROXY_SECRET="right")
+    assert proxy.get("/api/me", headers=ADMIN).status_code == 403
+    assert proxy.get("/api/me", headers={**ADMIN, "x-running-proxy-secret": "wrong"}).status_code == 403
+    assert proxy.get("/api/me", headers={**ADMIN, "x-running-proxy-secret": "right"}).status_code == 200
+
+
+def test_the_right_secret_does_not_help_an_untrusted_peer(proxy, monkeypatch):
+    _patch_settings(monkeypatch, AUTH_PROXY_SECRET="right", TRUSTED_PROXIES=["192.168.1.1"])
+    assert proxy.get("/api/me", headers={**ADMIN, "x-running-proxy-secret": "right"}).status_code == 403
+
+
+@pytest.mark.parametrize("proxies, secret, warns", [
+    (["10.0.0.0/8"], "", True),
+    (["10.0.0.0/8"], "s", False),
+    (["192.0.2.10", "192.0.2.11/32"], "", False),
+])
+def test_a_whole_trusted_network_is_reported_at_start(db, monkeypatch, caplog, proxies, secret, warns):
+    from app.services import user_service
+
+    _patch_settings(monkeypatch, AUTH_MODE="proxy", TRUSTED_PROXIES=proxies, AUTH_PROXY_SECRET=secret)
+    user_service.warn_about_proxy_trust()
+    assert ("TRUSTED_PROXIES has a network" in caplog.text) is warns
+
+
 def test_deny_by_default_without_a_known_group(proxy):
     r = proxy.get("/api/me", headers=OUTSIDER)
     assert r.status_code == 403
@@ -85,7 +110,19 @@ def test_a_known_user_keeps_their_id_and_gets_a_new_role(proxy):
 
 
 def test_health_needs_no_login(proxy):
-    assert proxy.get("/api/health").status_code == 200
+    r = proxy.get("/api/health")
+    assert (r.status_code, r.json()) == (200, {"ok": True})
+
+
+def test_health_fails_when_the_database_cannot_be_read(proxy, db):
+    conn = db.get_conn()
+    try:
+        conn.execute("ALTER TABLE users RENAME TO users_gone")
+        conn.commit()
+    finally:
+        conn.close()
+    r = proxy.get("/api/health")
+    assert (r.status_code, r.json()) == (503, {"ok": False})
 
 
 # ---- isolation ------------------------------------------------------------------------

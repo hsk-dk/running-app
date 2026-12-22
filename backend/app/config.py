@@ -14,6 +14,9 @@ class Settings:
     # "proxy": identity comes from the Authentik forward-auth headers, accepted only from TRUSTED_PROXIES.
     AUTH_MODE = os.getenv("AUTH_MODE", "none").lower()
     TRUSTED_PROXIES = [x.strip() for x in os.getenv("TRUSTED_PROXIES", "").split(",") if x.strip()]
+    # Optional second lock: the proxy must also send this value in X-Running-Proxy-Secret, so that an address inside
+    # TRUSTED_PROXIES is not enough to claim to be somebody.
+    AUTH_PROXY_SECRET = os.getenv("AUTH_PROXY_SECRET", "").strip()
     AUTH_ADMIN_GROUPS = [x.strip() for x in os.getenv("AUTH_ADMIN_GROUPS", "homelab-admins").split(",") if x.strip()]
     AUTH_FAMILY_GROUPS = [x.strip() for x in os.getenv("AUTH_FAMILY_GROUPS", "homelab-family").split(",") if x.strip()]
     # The Authentik username that owns the data that existed before users were added. Empty: the first admin to sign in.
