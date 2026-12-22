@@ -27,7 +27,7 @@ function WeekDots({ c }: { c: Challenge }) {
                 placeItems: "center",
                 fontSize: 13,
                 fontWeight: 700,
-                color: done ? "#fff" : "var(--color-text-muted)",
+                color: done ? "var(--color-on-action)" : "var(--color-text-muted)",
                 background: done ? "var(--data-1)" : partial ? "color-mix(in srgb, var(--data-1) 35%, white)" : "transparent",
                 border: today ? "2px solid var(--data-1)" : rest ? "1.5px dashed var(--color-border-control)" : done || partial ? "none" : "1.5px solid var(--color-border-control)",
               }}

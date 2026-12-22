@@ -1,3 +1,4 @@
+import ScrollArea from "./ScrollArea";
 import { MonthTotal } from "../lib/year";
 import { niceMax, useScrollEnd } from "../lib/useScrollEnd";
 
@@ -21,7 +22,7 @@ export default function MonthBars({ months: all }: { months: MonthTotal[] }) {
 
   return (
     <div>
-    <div ref={scroller} style={{ overflowX: "auto" }}>
+    <ScrollArea scroller={scroller} label="Kilometer pr. måned, kan rulles sidelæns">
       <svg viewBox={`0 0 ${W} 190`} role="img" aria-label={label} style={{ display: "block", width: "100%", minWidth: 600, height: "auto" }}>
         {ticks.map((v) => (
           <g key={v}>
@@ -45,7 +46,7 @@ export default function MonthBars({ months: all }: { months: MonthTotal[] }) {
           );
         })}
       </svg>
-    </div>
+    </ScrollArea>
     <p className="u-card__meta swipe-hint" style={{ margin: "4px 0 0" }}>På en lille skærm kan du stryge sidelæns.</p>
     </div>
   );

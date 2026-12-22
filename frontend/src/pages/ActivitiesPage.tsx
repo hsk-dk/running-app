@@ -1,3 +1,4 @@
+import ScrollArea from "../components/ScrollArea";
 import Segmented from "../components/Segmented";
 import { cleanRunName, shortWeek } from "../lib/runName";
 import { useMe } from "../lib/meContext";
@@ -171,7 +172,7 @@ export default function ActivitiesPage({
           <span>{counts.aborted} afbrudte</span>
         </div>
 
-        <div style={{ overflowX: "auto" }}>
+        <ScrollArea label="Alle løb, kan rulles sidelæns">
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
             <thead>
               <tr style={{ textAlign: "left", color: "var(--color-text-muted)" }}>
@@ -291,7 +292,7 @@ export default function ActivitiesPage({
               )}
             </tbody>
           </table>
-        </div>
+        </ScrollArea>
       </section>
     </div>
   );

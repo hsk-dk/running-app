@@ -134,11 +134,11 @@ export default function AdminPage({
               style={{
                 marginTop: 6,
                 padding: 12,
-                background: "#fff7ed",
-                border: "1px solid #fed7aa",
+                background: "var(--color-surface-muted)",
+                border: `1px solid ${lastError ? "var(--color-error)" : "var(--color-border)"}`,
                 borderRadius: 8,
                 fontSize: 12,
-                color: lastError ? "#9a3412" : "var(--color-text-muted)",
+                color: lastError ? "var(--color-error)" : "var(--color-text-muted)",
                 overflowX: "auto",
                 whiteSpace: "pre-wrap",
               }}

@@ -2,7 +2,7 @@
 
 - Reply to Henrik in Danish. Code and comments are in English; the UI is Danish.
 - The app has a Python backend (`backend/`) and a React frontend (`frontend/`). Read `README.md` and `docs/` before changing behaviour.
-- Check the frontend with `npm test && npm run build` in `frontend/`, and the backend with `pytest -q` in `backend/` (after `pip install -r requirements-dev.txt`). CI runs the same (`.github/workflows/`).
+- Check the frontend with `npm test && npm run build` in `frontend/`, and the backend with `pytest -q` in `backend/` (after `pip install -r requirements-dev.txt`). `npm run test:e2e` in `frontend/` opens the built page in a browser on a seeded backend and checks every view with axe (`PYTHON` picks the interpreter with the backend packages, `CHROMIUM_PATH` an installed Chromium). CI runs the same (`.github/workflows/`).
 
 ## Design (hsk-dk/useful-design)
 

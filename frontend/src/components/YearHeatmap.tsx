@@ -1,3 +1,4 @@
+import ScrollArea from "./ScrollArea";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DayCell, levelFn } from "../lib/year";
 import Segmented from "./Segmented";
@@ -44,7 +45,7 @@ export default function YearHeatmap({ days, label }: { days: DayCell[]; label: s
         <p className="u-card__meta" style={{ margin: 0 }}>Hver firkant er en dag. Mørkere er længere. På en lille skærm kan du stryge sidelæns.</p>
         <Segmented legend="Vælg mål" options={METRICS} value={metric} onChange={setMetric} />
       </div>
-      <div ref={scroller} style={{ overflowX: "auto" }} tabIndex={0} aria-label="Kalender, kan rulles sidelæns">
+      <ScrollArea scroller={scroller} label="Kalender, kan rulles sidelæns">
         <svg viewBox={`0 0 ${width} ${TOP + 7 * (CELL + GAP) + 28}`} role="img" aria-label={label} style={{ display: "block", width: "100%", minWidth: 720, height: "auto" }}>
           {monthLabels.map((m) => (
             <text key={m.x} x={m.x} y={14} fontSize={11} fill="var(--color-text-muted)">{m.text}</text>
@@ -68,7 +69,7 @@ export default function YearHeatmap({ days, label }: { days: DayCell[]; label: s
             <text x={138} y={10} fontSize={11} fill="var(--color-text-muted)">Mere</text>
           </g>
         </svg>
-      </div>
+      </ScrollArea>
     </div>
   );
 }
