@@ -21,6 +21,13 @@ async function getJson(path: string, init?: RequestInit) {
 }
 
 export const api = {
+  /** One satellite tile as a picture, and which provider to credit for it. */
+  getTile: async (z: number, x: number, y: number): Promise<{ blob: Blob; provider: string }> => {
+    const res = await fetch(`${API_BASE}/tiles/${z}/${x}/${y}`);
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    return { blob: await res.blob(), provider: res.headers.get("X-Tile-Provider") ?? "world" };
+  },
+
   // Metrics
   getSummary: () => getJson("/metrics/summary"),
   getMonthlyVolume: () => getJson("/metrics/monthly-volume"),

@@ -4,6 +4,7 @@ import { useMe } from "../lib/meContext";
 import ProfileChart from "./ProfileChart";
 import SplitsChart from "./SplitsChart";
 import RoutePoster from "./RoutePoster";
+import SatelliteFilm from "./SatelliteFilm";
 
 type Detail = {
   id: number;
@@ -51,11 +52,13 @@ export default function ActivityDetail({
   const { isChild } = useMe();
   const [detail, setDetail] = useState<Detail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [film, setFilm] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setDetail(null);
     setError(null);
+    setFilm(false);
     load(activityId)
       .then((d: Detail) => !cancelled && setDetail(d))
       .catch((e: any) => !cancelled && setError(e.message || "Kunne ikke hente løbet"));
@@ -109,6 +112,12 @@ export default function ActivityDetail({
             {!isChild && "avg_hr" in detail && <div className="u-tile"><span className="u-tile__label">Puls (gns / max)</span><span className="u-tile__value">{detail.avg_hr ? num(detail.avg_hr, 0) : "–"}{detail.max_hr ? ` / ${num(detail.max_hr, 0)}` : ""}</span></div>}
             <div className="u-tile"><span className="u-tile__label">Stigning</span><span className="u-tile__value">{detail.elevation_gain_m != null ? `${num(detail.elevation_gain_m, 0)} m` : "–"}</span></div>
           </div>
+          {detail.route && (
+            <div style={{ gridColumn: "1 / -1", display: "grid", gap: 16 }}>
+              {!film && <button type="button" className="u-btn u-btn--secondary" onClick={() => setFilm(true)}>Lav film på satellitbillede</button>}
+              {film && <SatelliteFilm route={detail.route} title={detail.name ?? "Løbetur"} subtitle={[detail.date, `${num(detail.distance_km, 1)} km`].filter(Boolean).join(" · ")} />}
+            </div>
+          )}
           {!isChild && (
             <div style={{ gridColumn: "1 / -1", display: "grid", gap: 16 }}>
               <ProfileChart activityId={activityId} load={loadProfile} />

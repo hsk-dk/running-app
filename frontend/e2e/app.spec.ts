@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -45,6 +46,26 @@ test("År: overview, pictures and every run", async ({ page }) => {
   await page.getByRole("button", { name: "Alle løb" }).click();
   await expect(page.getByRole("region", { name: /^Alle løb/ })).toBeVisible();
   await expectGoodView(page);
+});
+
+test("a run becomes a film on satellite imagery that can be saved", async ({ page }) => {
+  test.setTimeout(60_000);
+  // The real imagery is on the internet: a plain picture stands in for every tile.
+  await page.route("**/api/tiles/**", (r) => r.fulfill({ path: "public/background.jpg", contentType: "image/jpeg", headers: { "X-Tile-Provider": "dk" } }));
+  await open(page, "År");
+  await page.getByRole("button", { name: "Alle løb" }).click();
+  await page.getByRole("region", { name: /^Alle løb/ }).getByRole("button").first().click();
+  await page.getByRole("button", { name: "Lav film på satellitbillede" }).click();
+  const save = page.getByRole("button", { name: "Gem som film" });
+  await expect(save).toBeEnabled();
+  await expect(page.getByRole("img", { name: /^Film af/ })).toBeVisible();
+  await expectGoodView(page);
+  const download = page.waitForEvent("download", { timeout: 40_000 });
+  await save.click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/\.(mp4|webm)$/);
+  await file.saveAs(test.info().outputPath("film"));
+  expect(statSync(test.info().outputPath("film")).size).toBeGreaterThan(20_000);
 });
 
 test("Familie", async ({ page }) => {
