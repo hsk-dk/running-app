@@ -59,6 +59,12 @@ test("a run becomes a film on satellite imagery that can be saved", async ({ pag
   const save = page.getByRole("button", { name: "Gem som film" });
   await expect(save).toBeEnabled();
   await expect(page.getByRole("img", { name: /^Film af/ })).toBeVisible();
+  // One photo carries a geotag on the route, the other none: the first finds its own place, the second is placed by hand.
+  await page.getByLabel("Tilføj billeder fra turen").setInputFiles(["e2e/photo-with-place.jpg", "e2e/photo-without-place.jpg"]);
+  await expect(page.getByText("Placeret ud fra billedets geotag.")).toBeVisible();
+  await expect(page.getByText(/Billedet har ikke noget sted med/)).toBeVisible();
+  await page.getByRole("slider", { name: /^Billede 2/ }).press("End");
+  await expect(page.getByText("Du har selv valgt stedet.")).toBeVisible();
   await expectGoodView(page);
   const download = page.waitForEvent("download", { timeout: 40_000 });
   await save.click();

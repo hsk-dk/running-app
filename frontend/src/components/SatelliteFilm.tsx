@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
+import { filmAt, filmLength, fitInside } from "../lib/filmPhotos";
 import { filmFileName, recordingFormat } from "../lib/recording";
 import { decodePolyline } from "../lib/route";
-import { cumulative, ease, fitView, routeUpTo, tilesFor, toScreen } from "../lib/satellite";
+import { cumulative, fitView, routeUpTo, tilesFor, toScreen } from "../lib/satellite";
 import { prefersReducedMotion } from "../lib/motion";
+import FilmPhotos, { type FilmPhoto } from "./FilmPhotos";
 
 const W = 1280;
 const H = 720;
@@ -38,6 +40,22 @@ async function loadTiles(slots: ReturnType<typeof tilesFor>): Promise<{ tiles: T
   return { tiles, providers };
 }
 
+/** A photo as a framed print in the middle of the picture. It grows a little and fades in and out (`shown` runs 0..1). */
+function drawPhoto(ctx: CanvasRenderingContext2D, photo: FilmPhoto, shown: number) {
+  const visible = Math.min(1, shown / 0.12, (1 - shown) / 0.12);
+  const size = 0.96 + 0.04 * Math.min(1, shown / 0.12);
+  const [w, h] = fitInside(photo.picture.width, photo.picture.height, W * 0.8 * size, H * 0.8 * size);
+  const x = (W - w) / 2, y = (H - h) / 2, frame = 12;
+  ctx.globalAlpha = Math.max(0, visible) * 0.55;
+  ctx.fillStyle = token("--color-night");
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = Math.max(0, visible);
+  ctx.fillStyle = token("--color-on-night");
+  ctx.fillRect(x - frame, y - frame, w + frame * 2, h + frame * 2);
+  ctx.drawImage(photo.picture, x, y, w, h);
+  ctx.globalAlpha = 1;
+}
+
 /** A run drawn on satellite imagery, played as a short film that can be saved as a video file. */
 export default function SatelliteFilm({ route, title, subtitle }: { route: string | null; title: string; subtitle?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -47,6 +65,9 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
   const [background, setBackground] = useState<{ tiles: Tile[]; providers: Set<string> } | null>(null);
   const [state, setState] = useState<"idle" | "playing" | "recording">("idle");
   const [message, setMessage] = useState("");
+  const [photos, setPhotos] = useState<FilmPhoto[]>([]);
+  const [placing, setPlacing] = useState<number | null>(null); // the place being chosen for a photo, shown on the map
+  const stops = useMemo(() => [...photos].sort((a, b) => a.fraction - b.fraction), [photos]);
   const format = useMemo(() => recordingFormat(), []);
   const frame = useRef(0);
   const recording = useRef<MediaRecorder | null>(null);
@@ -67,7 +88,7 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
   }, [view]);
 
   /** Paints one frame straight away (not through state), so a recording starts on the first frame, not the last picture. */
-  const draw = useCallback((progress: number) => {
+  const draw = useCallback((progress: number, photo: FilmPhoto | null = null, shown = 0) => {
     const el = canvas.current;
     if (!el || !view || !background) return;
     const ctx = el.getContext("2d");
@@ -96,9 +117,10 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
       ctx.lineWidth = 6;
       ctx.stroke();
     }
-    const [sx, sy] = toScreen(points[0], view);
-    const [hx, hy] = part.length ? part[part.length - 1] : [sx, sy];
-    for (const [x, y, r] of [[sx, sy, 9], [hx, hy, 12]] as const) {
+    const start = toScreen(points[0], view);
+    const placeOf = (fraction: number) => toScreen(routeUpTo(points, dist, fraction).slice(-1)[0], view);
+    const dots = [[start, 9], ...stops.filter((s) => s.fraction <= progress).map((s) => [placeOf(s.fraction), 7]), [part[part.length - 1] ?? start, 12]] as [[number, number], number][];
+    for (const [[x, y], r] of dots) {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fillStyle = token("--color-on-night");
@@ -121,15 +143,19 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
     ctx.textAlign = "right";
     ctx.fillText([...background.providers].map((p) => ATTRIBUTION[p] ?? "").filter(Boolean).join(" · "), W - 24, H - 16);
     ctx.textAlign = "left";
-  }, [background, points, dist, view, title, subtitle]);
+    if (photo) drawPhoto(ctx, photo, shown);
+  }, [background, points, dist, view, title, subtitle, stops]);
 
-  useEffect(() => draw(1), [draw]);
+  useEffect(() => {
+    if (state === "idle") draw(placing ?? 1); // while the film runs, play() alone paints
+  }, [draw, placing, state]);
 
   if (!view) return null;
 
   const play = (record: boolean) => {
     cancelAnimationFrame(frame.current);
     setMessage("");
+    setPlacing(null);
     const el = canvas.current;
     draw(0);
     const chunks: Blob[] = [];
@@ -149,11 +175,13 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
       recording.current = recorder;
     }
     setState(record ? "recording" : "playing");
+    const places = stops.map((s) => s.fraction);
     const t0 = performance.now();
     const tick = (now: number) => {
       const elapsed = now - t0;
-      draw(ease(elapsed / RUN_MS));
-      if (elapsed < RUN_MS + HOLD_MS) {
+      const scene = filmAt(elapsed, places, RUN_MS);
+      draw(scene.fraction, scene.photo === null ? null : stops[scene.photo], scene.shown);
+      if (elapsed < length) {
         frame.current = requestAnimationFrame(tick);
       } else {
         setState("idle");
@@ -165,6 +193,7 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
   };
 
   const busy = state !== "idle";
+  const length = filmLength(RUN_MS, photos.length, HOLD_MS);
   const ready = background !== null;
   const noImagery = ready && background.tiles.length === 0;
 
@@ -185,6 +214,7 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
           <span>Satellitbillederne kunne ikke hentes lige nu. Ruten vises uden baggrund.</span>
         </div>
       )}
+      <FilmPhotos photos={photos} onChange={setPhotos} onPlace={setPlacing} points={points} dist={dist} disabled={busy} />
       <div className="u-row">
         <button type="button" className="u-btn u-btn--primary" disabled={!ready || busy} onClick={() => play(false)}>
           {prefersReducedMotion() ? "Afspil alligevel" : "Afspil"}
@@ -197,7 +227,7 @@ export default function SatelliteFilm({ route, title, subtitle }: { route: strin
           <span className="u-text-muted">Denne browser kan ikke optage film.</span>
         )}
       </div>
-      {state === "recording" && <p role="status">Filmen optages. Hold siden åben i cirka 15 sekunder.</p>}
+      {state === "recording" && <p role="status">Filmen optages. Hold siden åben i cirka {Math.ceil(length / 1000)} sekunder.</p>}
       {message && <p role="status">{message}</p>}
       <p className="u-text-muted">Filmen viser, hvor turen gik, så del den kun med nogen, der gerne må vide det.</p>
     </div>

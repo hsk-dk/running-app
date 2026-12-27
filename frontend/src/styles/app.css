@@ -92,3 +92,13 @@ button.u-tab { font: inherit; font-size: var(--text-sm); cursor: pointer; }
 @keyframes ridge-grow { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
 .swipe-hint { display: none; }
 @media (max-width: 48rem) { .swipe-hint { display: block; } }
+
+/* Photos chosen for a run film: picture, place on the route, remove. */
+.film-photos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.film-photos__item { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; }
+.film-photos__thumb { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-medium); }
+.film-photos__item input[type="range"] { width: 100%; margin: 0; }
+@media (max-width: 30rem) {
+  .film-photos__item { grid-template-columns: 4rem minmax(0, 1fr); }
+  .film-photos__item > .u-btn { grid-column: 2; justify-self: start; }
+}
