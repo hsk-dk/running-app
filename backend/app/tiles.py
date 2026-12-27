@@ -37,7 +37,7 @@ def fetch(url: str) -> bytes:
         raise TileUnavailable("Kortudbyderen kunne ikke nås") from exc
     content_type = response.headers.get("content-type", "")
     if response.status_code != 200 or not content_type.startswith("image/") or len(response.content) > MAX_TILE_BYTES:
-        raise TileUnavailable("Kortudbyderen har ikke dette felt")
+        raise TileUnavailable(f"Kortudbyderen gav ikke dette felt (HTTP {response.status_code})")
     return response.content
 
 

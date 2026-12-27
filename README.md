@@ -9,8 +9,10 @@ personal app to support your training as a runner
 
 Åbn et løb under År → Alle løb og vælg "Lav film på satellitbillede". Filmen optages i browseren og gemmes som MP4 eller
 WebM. Du kan lægge billeder ind: et billede med geotag finder selv sit sted på ruten, andre placerer du selv. Billederne
-læses kun i browseren og sendes ikke til serveren. Backend henter kortfelterne: danske luftfotos, når `DATAFORSYNINGEN_TOKEN` er sat, ellers Esri World Imagery (se
-`env.example`).
+læses kun i browseren og sendes ikke til serveren.
+
+Backend henter kortfelterne: danske luftfotos fra Datafordeleren, når `DATAFORDELER_API_KEY` er sat, ellers Esri World
+Imagery (se `env.example`).
 
 ## Designsystem
 

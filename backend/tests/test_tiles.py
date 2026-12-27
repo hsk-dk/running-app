@@ -6,7 +6,7 @@ from app.domain import tiles as rules
 from tests.auth_helpers import ADMIN
 
 
-def test_a_tile_over_denmark_uses_the_danish_photos_only_with_a_token():
+def test_a_tile_over_denmark_uses_the_danish_photos_only_with_a_key():
     # z=10 tile over Copenhagen: x=547, y=319
     assert rules.provider_for(10, 547, 319, True) == rules.DENMARK
     assert rules.provider_for(10, 547, 319, False) == rules.WORLD
@@ -24,10 +24,10 @@ def test_only_real_tile_coordinates_are_valid():
     assert not rules.valid_tile(10, -1, 0)
 
 
-def test_urls_carry_the_tile_and_only_the_danish_one_the_token():
+def test_urls_carry_the_tile_and_only_the_danish_one_the_key():
     assert rules.tile_url(rules.WORLD, 10, 547, 319, "secret").endswith("/tile/10/319/547")
     assert "secret" not in rules.tile_url(rules.WORLD, 10, 547, 319, "secret")
-    assert "TileMatrix=10&TileRow=319&TileCol=547&token=secret" in rules.tile_url(rules.DENMARK, 10, 547, 319, "secret")
+    assert "TileMatrix=10&TileRow=319&TileCol=547&apikey=secret" in rules.tile_url(rules.DENMARK, 10, 547, 319, "secret")
 
 
 @pytest.fixture()
@@ -35,7 +35,7 @@ def tile_env(proxy, tmp_path, monkeypatch):
     import app.services.tile_service as tile_service
 
     monkeypatch.setattr(tile_service.settings, "TILE_CACHE_DIR", str(tmp_path / "tiles"))
-    monkeypatch.setattr(tile_service.settings, "DATAFORSYNINGEN_TOKEN", "")
+    monkeypatch.setattr(tile_service.settings, "DATAFORDELER_API_KEY", "")
     calls = []
 
     def fake_fetch(url):
@@ -50,7 +50,7 @@ def tile_env(proxy, tmp_path, monkeypatch):
 def test_a_danish_tile_is_fetched_once_and_then_served_from_the_cache(tile_env, monkeypatch):
     import app.services.tile_service as tile_service
 
-    monkeypatch.setattr(tile_service.settings, "DATAFORSYNINGEN_TOKEN", "token")
+    monkeypatch.setattr(tile_service.settings, "DATAFORDELER_API_KEY", "key")
     first = tile_env.get("/api/tiles/10/547/319", headers=ADMIN)
     second = tile_env.get("/api/tiles/10/547/319", headers=ADMIN)
     assert first.status_code == second.status_code == 200
@@ -93,16 +93,18 @@ def test_the_danish_photos_stop_at_the_border():
     assert provider(55.60, 13.00) == rules.WORLD  # Malmö
 
 
-def test_the_world_imagery_fills_in_when_the_danish_photos_fail(tile_env, monkeypatch):
+def test_the_world_imagery_fills_in_when_the_danish_photos_fail(tile_env, monkeypatch, caplog):
     import app.services.tile_service as tile_service
 
-    monkeypatch.setattr(tile_service.settings, "DATAFORSYNINGEN_TOKEN", "wrong")
+    monkeypatch.setattr(tile_service.settings, "DATAFORDELER_API_KEY", "wrong")
 
     def only_world(url):
-        if "dataforsyningen" in url:
+        if "datafordeler" in url:
             raise tiles.TileUnavailable("afvist")
         return b"world"
 
     monkeypatch.setattr(tiles, "fetch", only_world)
     r = tile_env.get("/api/tiles/10/547/319", headers=ADMIN)
     assert (r.status_code, r.content, r.headers["x-tile-provider"]) == (200, b"world", "world")
+    assert "afvist" in caplog.text  # the owner can see why, and the key itself is not in the log
+    assert "wrong" not in caplog.text

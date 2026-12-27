@@ -12,7 +12,7 @@ const H = 720;
 const RUN_MS = 12000;
 const HOLD_MS = 2500;
 const ATTRIBUTION: Record<string, string> = {
-  dk: "Luftfoto: Klimadatastyrelsen",
+  dk: "Luftfoto: GeoDanmark, Klimadatastyrelsen (CC BY 4.0)",
   world: "Billeder: Esri, Maxar, Earthstar Geographics",
 };
 

@@ -31,9 +31,9 @@ class Settings:
 
     # How often (in minutes) the app fetches new runs and the plan for everyone with a connected source. 0 switches it off.
     SYNC_INTERVAL_MINUTES = int(os.getenv("SYNC_INTERVAL_MINUTES", "30") or 0)
-    # Satellite imagery for the route films. Danish aerial photos need a (free) token from dataforsyningen.dk; without it
+    # Satellite imagery for the route films. Danish aerial photos need a (free) API key from datafordeler.dk; without it
     # (and outside Denmark) Esri World Imagery is used. Danish tiles are cached here, by default next to the database.
-    DATAFORSYNINGEN_TOKEN = os.getenv("DATAFORSYNINGEN_TOKEN", "")
+    DATAFORDELER_API_KEY = os.getenv("DATAFORDELER_API_KEY", "").strip()
     TILE_CACHE_DIR = os.getenv("TILE_CACHE_DIR", "") or os.path.join(os.path.dirname(DATABASE_PATH), "tiles")
     SMASHRUN_CLIENT_ID = os.getenv("SMASHRUN_CLIENT_ID", "")
     SMASHRUN_CLIENT_SECRET = os.getenv("SMASHRUN_CLIENT_SECRET", "")

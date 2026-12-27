@@ -1,7 +1,7 @@
 """Which satellite imagery a map tile comes from. Pure: no network, no files.
 
-Danish tiles come from the Danish aerial photos (much sharper than the world coverage, and free with a token the owner
-makes at dataforsyningen.dk). Everything else, and Denmark too when no token is set, comes from Esri World Imagery.
+Danish tiles come from GeoDanmark's aerial photos at Datafordeleren (CC BY 4.0, free with an API key the owner makes).
+Everything else, and Denmark too when no key is set, comes from Esri World Imagery.
 """
 from __future__ import annotations
 
@@ -33,17 +33,17 @@ def tile_centre(z: int, x: int, y: int) -> tuple[float, float]:
     return lat, lon
 
 
-def provider_for(z: int, x: int, y: int, has_danish_token: bool) -> str:
+def provider_for(z: int, x: int, y: int, has_danish_key: bool) -> str:
     lat, lon = tile_centre(z, x, y)
     in_denmark = any(south <= lat <= north and west <= lon <= east for south, north, west, east in _DANISH_AREAS)
-    return DENMARK if in_denmark and has_danish_token else WORLD
+    return DENMARK if in_denmark and has_danish_key else WORLD
 
 
-def tile_url(provider: str, z: int, x: int, y: int, token: str = "") -> str:
+def tile_url(provider: str, z: int, x: int, y: int, api_key: str = "") -> str:
     if provider == DENMARK:
         return (
-            "https://api.dataforsyningen.dk/orto_foraar_webmercator?service=WMTS&request=GetTile&version=1.0.0"
-            "&layer=orto_foraar_webmercator&style=default&format=image/jpeg&TileMatrixSet=DFD_GoogleMapsCompatible"
-            f"&TileMatrix={z}&TileRow={y}&TileCol={x}&token={token}"
+            "https://wmts.datafordeler.dk/GeoDanmarkOrto/orto_foraar_webm/1.0.0/WMTS"
+            "?service=WMTS&request=GetTile&version=1.0.0&layer=orto_foraar_webm&style=default&format=image/jpeg&TileMatrixSet=DFD_GoogleMapsCompatible"
+            f"&TileMatrix={z}&TileRow={y}&TileCol={x}&apikey={api_key}"
         )
     return f"https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
